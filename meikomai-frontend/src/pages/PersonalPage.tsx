@@ -77,6 +77,31 @@ export default function PersonalPage() {
     return null;
   };
 
+  // Level Color
+  const getLevelColor = (level: string): string => {
+    // 提取数字部分，支持 "14"、"14+"、"14.0" 等格式
+    const numMatch = level.match(/(\d+)/);
+    if (!numMatch) return '#91D5FF'; // 默认蓝色
+
+    const num = parseInt(numMatch[1]);
+    const isPlus = level.includes('+');
+
+    // Lv.1 ~ Lv.15 颜色渐变
+    if (num <= 4) return '#2ECC71';   // 绿 (1-4)
+    if (num <= 6) return '#F1C40F';   // 黄 (5-6)
+    if (num <= 8) return '#E67E22';   // 橙 (7-8)
+    if (num <= 10) return '#E74C3C';  // 红 (9-10)
+    if (num <= 12) return '#9B59B6';  // 紫 (11-12)
+    if (num <= 13) return '#CD7F32';  // 铜 (13)
+    if (num <= 14) {
+        return isPlus ? '#FFD700' : '#C0C0C0'; // 14+ 金, 14 银
+    }
+    if (num <= 15) {
+        return isPlus ? '#FF6BD6' : '#E8E8E8'; // 15+ 彩, 15 白金
+    }
+    return '#91D5FF'; // 默认
+  };
+
   // 获取玩家数据
   const fetchPlayerData = async () => {
     if (!friendCode) {
@@ -348,23 +373,24 @@ export default function PersonalPage() {
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
                   <Chip 
-                    label={play.difficulty} 
+                    label={play.level} 
                     size="small" 
                     sx={{ 
                       height: 16, 
                       fontSize: '0.4rem', 
-                      bgcolor: play.difficulty === 'MASTER' ? '#2B7BE4' : '#91D5FF',
+                      bgcolor: getLevelColor(play.level),
                       color: '#FFFFFF'
                     }} 
                   />
                   <Typography variant="caption" color="text.secondary">
                     {play.time}
                   </Typography>
+                  <Typography variant="caption" color={getLevelColor(play.level)}>
+                    {play.level}
+                  </Typography>
+
                 </Box>
               </Box>
-              <Typography variant="h6" fontWeight={700} color="#2B7BE4">
-                {play.score}%
-              </Typography>
             </Box>
           ))
         ) : (
